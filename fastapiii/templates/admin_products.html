@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}商品管理 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel hero">
+    <span class="badge">管理者專用</span>
+    <h1>商品管理頁面</h1>
+    <p>管理者可以新增、修改與刪除商品!</p>
+</section>
+
+<section class="panel">
+    <h2 style="margin-top: 0;">新增商品</h2>
+    <form action="/admin/products/add" method="post" class="stack">
+        <div class="form-grid">
+            <div class="stack">
+                <label>商品名稱</label>
+                <input name="name" required>
+            </div>
+            <div class="stack">
+                <label>價格</label>
+                <input name="price" type="number" step="1" min="0" required>
+            </div>
+            <div class="stack">
+                <label>庫存</label>
+                <input name="stock" type="number" min="0" required>
+            </div>
+        </div>
+        
+        <div class="form-grid">
+            <div class="stack">
+                <label>大類別</label>
+                <input name="category" placeholder="例如：文具、書籍、3C">
+            </div>
+            <div class="stack">
+                <label>適用學系（選填）</label>
+                <select name="department">
+                    <option value="" selected>-- 通識 / 其他 --</option>
+                    <option value="資管系">資管系</option>
+                    <option value="企管系">企管系</option>
+                    <option value="中文系">中文系</option>
+                    <option value="外文系">外文系</option>
+                    <option value="電機系">電機系</option>
+                    <option value="機械系">機械系</option>
+                </select>
+            </div>
+            <div class="stack">
+                <label>商品成色</label>
+                <select name="p_condition" required>
+                    <option value="全新" selected>全新</option>
+                    <option value="9成新">9 成新</option>
+                    <option value="8成新">8 成新</option>
+                    <option value="7成新">7 成新</option>
+                    <option value="5成新">5 成新</option>
+                    <option value="3成新">3 成新</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="stack">
+                <label>課程代碼（選填）</label>
+                <input name="course_code" placeholder="例如：CS101">
+            </div>
+            <div class="stack">
+                <label>授課教授（選填）</label>
+                <input name="professor" placeholder="教授姓名">
+            </div>
+            <div class="stack">
+                <label>推薦面交地點（選填）</label>
+                <input name="meet_location" placeholder="例如：圖書館西側、系館中庭">
+            </div>
+        </div>
+
+        <div class="stack">
+            <label>描述</label>
+            <textarea name="description" placeholder="商品說明"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">新增商品</button>
+            <a class="btn-secondary" href="/admin/orders">查看訂單管理</a>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 style="margin-top: 0;">現有商品</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>商品</th>
+                <th>描述</th>
+                <th>價格</th>
+                <th>庫存</th>
+                <th>類別</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                <tr>
+                    <td style="min-width: 180px;">
+                        <form id="edit-{{ product.product_id }}" action="/admin/products/{{ product.product_id }}/update" method="post"></form>
+                        <input form="edit-{{ product.product_id }}" name="name" value="{{ product.name }}" required>
+                    </td>
+                    <td style="min-width: 240px;">
+                        <textarea form="edit-{{ product.product_id }}" name="description" placeholder="描述">{{ product.description }}</textarea>
+                    </td>
+                    <td style="width: 130px;">
+                        <input form="edit-{{ product.product_id }}" name="price" type="number" step="1" min="0" value="{{ product.price }}" required>
+                    </td>
+                    <td style="width: 110px;">
+                        <input form="edit-{{ product.product_id }}" name="stock" type="number" min="0" value="{{ product.stock }}" required>
+                    </td>
+                    <td style="min-width: 170px;">
+                        <div class="stack">
+                            <input form="edit-{{ product.product_id }}" name="category" placeholder="類別" value="{{ product.category }}">
+                        </div>
+                    </td>
+                    <td style="min-width: 160px;">
+                        <div class="actions">
+                            <button class="btn" form="edit-{{ product.product_id }}" type="submit">儲存</button>
+                            <form action="/admin/products/{{ product.product_id }}/delete" method="post" style="margin: 0; display: inline;">
+                                <button class="btn-danger" type="submit" onclick="return confirm('確定要刪除這個商品嗎？');">刪除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">目前沒有商品。</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

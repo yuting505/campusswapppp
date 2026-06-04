@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}商品首頁 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel hero">
+    <div class="actions">
+        {% if username %}
+            <span class="badge success">目前登入：{{ username }}（{{ role }}）</span>
+        {% else %}
+            <span class="badge gray">Currently in Visitor Mode</span>
+        {% endif %}
+    </div>
+    <h1>CampusSwap 興流轉</h1>
+    <p>校園二手平台，提供學生搜尋、分類與購買二手商品的便利服務。</p>
+    
+    <div class="announcement-box" style="margin-top: 20px; padding: 14px; background: #f8fafc; border-left: 4px solid #0f766e; border-radius: 4px;">
+        <h3 style="margin: 0 0 8px 0; color: #0f766e;">最新公告</h3>
+        <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+            {% for announce in announcements %}
+                <li><strong>{{ announce.title }}</strong> — {{ announce.content }}</li>
+            {% else %}
+                <li style="list-style: none; color: #64748b;">目前暫無官方公告。</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="panel">
+    <form method="get" class="form-grid" style="gap: 14px; margin-bottom: 16px;">
+        <div class="stack">
+            <label>搜尋關鍵字</label>
+            <input type="search" name="q" value="{{ q or '' }}" placeholder="課本、描述、課程代碼、教授">
+        </div>
+        <div class="stack">
+            <label>商品分類</label>
+            <select name="category">
+                <option value="">全部類別</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.category }}" {% if cat.category == selected_category %}selected{% endif %}>{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {# 🎯 樸素修改 1：新增學系動態選單篩選，直接與後端連動 #}
+        <div class="stack">
+            <label>適用學系</label>
+            <select name="dept">
+                <option value="">全部學系</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.department }}" {% if dept.department == selected_dept %}selected{% endif %}>{{ dept.department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions" style="align-items: flex-end;">
+            <button class="btn" type="submit">搜尋</button>
+            <a class="btn-secondary" href="/">清除</a>
+        </div>
+    </form>
+
+    <div class="actions" style="justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div>
+            <h2 style="margin: 0;">商品列表</h2>
+        </div>
+        {% if username %}
+            <a class="btn-secondary" href="/cart">前往購物車</a>
+        {% endif %}
+    </div>
+
+    <div class="grid cards">
+        {% for product in products %}
+            <article class="card stack">
+                <div class="actions" style="justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3>
+                            <a href="/store?seller_id={{ product.user_id }}&product_id={{ product.product_id }}" style="text-decoration: none; color: inherit; transition: color 0.2s;" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='inherit'">
+                                {{ product.name }} ➔
+                            </a>
+                        </h3>
+                        <div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">
+                            {% if product.category %}
+                                <span class="badge gray">{{ product.category }}</span>
+                            {% endif %}
+                            {#樸素修改 2：把學系和商品成色當作標籤展示出來 #}
+                            {% if product.department %}
+                                <span class="badge gray" style="background-color: #f1f5f9; color: #475569;">{{ product.department }}</span>
+                            {% endif %}
+                            {% if product.p_condition %}
+                                <span class="badge gray" style="background-color: #fef3c7; color: #d97706;">{{ product.p_condition }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="badge {% if product.stock > 10 %}success{% elif product.stock > 0 %}warn{% else %}danger{% endif %}">庫存 {{ product.stock }}</span>
+                </div>
+                
+                {#樸素修改 3：如果是教科書，用最簡單的格式把課程代碼和教授顯示在描述上方 #}
+                {% if product.course_code or product.professor or product.meet_location %}
+                <div style="font-size: 0.9rem; color: #64748b; background: #f8fafc; padding: 6px 10px; border-radius: 4px; margin: 4px 0;">
+                    {% if product.course_code %}課程代碼：{{ product.course_code }}<br>{% endif %}
+                    {% if product.professor %}授課教授：{{ product.professor }}<br>{% endif %}
+                    {% if product.meet_location %}面交地點：{{ product.meet_location }}{% endif %}
+                </div>
+                {% endif %}
+
+                <p class="muted" style="margin-top: 4px;">{{ product.description }}</p>
+                <div class="actions" style="justify-content: space-between; align-items: center;">
+                    <strong style="font-size: 1.2rem; color: #0f766e;">NT$ {{ product.price }}</strong>
+                    
+                    {% if username %}
+                        <div class="actions" style="margin: 0; gap: 10px;">
+                            <form action="/add_to_cart/{{ product.product_id }}" method="post" class="actions" style="margin: 0;">
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width: 88px;">
+                                <button class="btn" type="submit">加入購物車</button>
+                            </form>
+                            <a class="btn-secondary" href="/store?seller_id={{ product.user_id }}">聯絡賣家</a>
+                        </div>
+                    {% else %}
+                        <a class="btn-secondary" href="/login">登入後購買</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <div class="card">目前沒有商品資料，請先登入第一個註冊帳號，再到管理頁新增商品。</div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="footer-note">操作順序建議：先註冊第一個帳號當管理者，再新增商品，之後就可以用一般帳號測試購物車和訂單。</div>
+{% endblock %}

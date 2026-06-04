@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}註冊 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 560px; margin: 0 auto;">
+    <div class="hero">
+        <span class="badge">新使用者註冊</span>
+        <h1>建立帳號</h1>
+        <p>註冊時請提供帳號、密碼與電子郵件。如欲註冊為管理者，請選擇「管理者」並輸入邀請密碼。</p>
+    </div>
+    <form method="post" class="stack">
+        <div class="stack">
+            <label for="username">帳號</label>
+            <input id="username" name="username" type="text" placeholder="例如：alice">
+        </div>
+        <div class="stack">
+            <label for="password">密碼</label>
+            <input id="password" name="password" type="password" placeholder="設定密碼">
+        </div>
+        <div class="stack">
+            <label for="email">電子郵件</label>
+            <input id="email" name="email" type="email" placeholder="example@email.com">
+        </div>
+        <div class="stack">
+            <label for="role">註冊身分</label>
+            <select id="role" name="role">
+                <option value="user" selected>一般使用者</option>
+                <option value="admin">管理者</option>
+            </select>
+        </div>
+        <div class="stack" id="invite-box" style="display:none;">
+            <label for="invite_code">管理者邀請密碼</label>
+            <input id="invite_code" name="invite_code" type="password" placeholder="請輸入管理者邀請密碼">
+            <small>若要註冊為管理者，請輸入邀請密碼。</small>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">完成註冊</button>
+            <a class="btn-secondary" href="/login">返回登入</a>
+        </div>
+    </form>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const roleSelect = document.getElementById('role');
+            const inviteBox = document.getElementById('invite-box');
+            // 初始顯示狀態
+            if (roleSelect && roleSelect.value === 'admin') inviteBox.style.display = '';
+            roleSelect.addEventListener('change', function(){
+                if (this.value === 'admin') inviteBox.style.display = '';
+                else inviteBox.style.display = 'none';
+            });
+        });
+    </script>
+</section>
+{% endblock %}

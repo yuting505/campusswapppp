@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}公告管理 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel hero">
+    <span class="badge">管理者專用</span>
+    <h1>系統公告管理</h1>
+    <p>在此頁面發布的校園二手市集安全守則或面交點推薦，將會同步展示於商品首頁。</p>
+</section>
+
+<section class="panel">
+    <h2 style="margin-top: 0;">發布最新公告</h2>
+    <form action="/admin/announcements/add" method="post" class="stack">
+        <div class="form-grid">
+            <div class="stack">
+                <label>公告標題</label>
+                <input name="title" placeholder="例如：安全交易守則" required>
+            </div>
+        </div>
+        <div class="stack">
+            <label>公告內容</label>
+            <textarea name="content" placeholder="請填寫具體的公告說明文字..." style="min-height: 120px;" required></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">確認發布公告</button>
+            <a class="btn-secondary" href="/">返回首頁</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

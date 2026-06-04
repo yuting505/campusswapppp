@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}賣家專頁 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel hero">
+    <div class="actions" style="justify-content: space-between; align-items: flex-start;">
+        <div style="display:flex; gap:16px; align-items:center;">
+            <div style="width:84px; height:84px; background:#eef2f7; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:28px; color:#64748b;">👤</div>
+            <div>
+                <h1 style="margin:0">{{ seller.username }}</h1>
+                <div class="muted">{{ seller.email }}</div>
+            </div>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:1rem;">平均評分 <strong>{{ '%.1f' % rating_summary.avg_rating if rating_summary and rating_summary.avg_rating else '0.0' }}</strong></div>
+            <div style="margin-top:6px;"><span class="badge gray">評價數 {{ rating_summary.total_reviews if rating_summary else 0 }}</span></div>
+        </div>
+    </div>
+    
+    {% if selected_product %}
+        <div style="margin-top:16px; padding: 12px; background: var(--panel-soft); border-radius: 12px;">
+            <p class="muted" style="margin: 0 0 6px 0;">目前檢視商品：<strong style="color: var(--brand);">{{ selected_product.name }}</strong></p>
+            {% if selected_product.course_code or selected_product.professor or selected_product.meet_location %}
+                <div style="font-size: 0.9rem; color: #475569; line-height: 1.5;">
+                    {% if selected_product.department %}適用學系：{{ selected_product.department }} ｜ {% endif %}
+                    {% if selected_product.course_code %}課程代碼：{{ selected_product.course_code }}<br>{% endif %}
+                    {% if selected_product.professor %}授課教授：{{ selected_product.professor }}<br>{% endif %}
+                    {% if selected_product.meet_location %}約定面交地點：<span style="color: var(--brand-2); font-weight: bold;">{{ selected_product.meet_location }}</span>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>該賣家的商品</h2>
+    <p class="muted">瀏覽 {{ seller.username }} 的上架商品。</p>
+
+    {% if seller_products %}
+        <div class="grid cards">
+            {% for product in seller_products %}
+                <article class="card stack">
+                    <div class="actions" style="justify-content: space-between; align-items: start;">
+                        <div>
+                            <h3>{{ product.name }}</h3>
+                            <div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">
+                                {% if product.category %}<span class="badge gray">{{ product.category }}</span>{% endif %}
+                                
+                                {% if product.department %}
+                                    <span class="badge gray" style="background-color: #f1f5f9; color: #475569;">{{ product.department }}</span>
+                                {% endif %}
+                                {% if product.p_condition %}
+                                    <span class="badge gray" style="background-color: #fef3c7; color: #d97706;">{{ product.p_condition }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="badge {% if product.stock > 10 %}success{% elif product.stock > 0 %}warn{% else %}danger{% endif %}">庫存 {{ product.stock }}</span>
+                    </div>
+                    
+                    {% if product.meet_location %}
+                        <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">面交：{{ product.meet_location }}</div>
+                    {% endif %}
+
+                    <p class="muted" style="margin-top: 4px;">{{ product.description }}</p>
+                    <div class="actions" style="justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 1.1rem; color: #0f766e;">NT$ {{ product.price }}</strong>
+                        <div style="display:flex; gap:8px;">
+                            <a class="btn-secondary" href="/store?seller_id={{ seller_id }}&product_id={{ product.product_id }}">查看</a>
+                            {% if username and current_user_id != seller.user_id %}
+                                <form action="/add_to_cart/{{ product.product_id }}" method="post" style="display:inline-block;">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button class="btn">加入購物車</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">該賣家目前尚未上架商品。</div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>買家評價</h2>
+    <div style="display:flex; gap:20px; align-items:flex-start;">
+        <div style="flex:1;">
+            {% if username and current_user_id != seller.user_id %}
+                <form action="/store/review" method="post" class="stack">
+                    <input type="hidden" name="seller_id" value="{{ seller_id }}">
+                    <input type="hidden" name="product_id" value="{{ selected_product.product_id if selected_product else '' }}">
+                    <div class="form-grid">
+                        <label>
+                            評分
+                            <select name="rating" required>
+                                <option value="5">5 - 非常滿意</option>
+                                <option value="4">4 - 滿意</option>
+                                <option value="3">3 - 普通</option>
+                                <option value="2">2 - 不滿意</option>
+                                <option value="1">1 - 非常不滿意</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label>
+                        評價內容
+                        <textarea name="comment" placeholder="寫下您對賣家的評價" required></textarea>
+                    </label>
+                    <div class="actions">
+                        <button class="btn" type="submit">送出評價</button>
+                    </div>
+                </form>
+            {% elif not username %}
+                <div class="card">請先 <a href="/login">登入</a> 才能留下評價。</div>
+            {% else %}
+                <div class="card">您正在檢視自己的商店，無法留下評價。</div>
+            {% endif %}
+        </div>
+        <div style="flex:1;">
+            {% if reviews %}
+                <div class="grid cards">
+                    {% for review in reviews %}
+                        <article class="card stack">
+                            <div class="actions" style="justify-content: space-between; align-items: center;">
+                                <strong>{{ review.username if review.username else '匿名' }}</strong>
+                                <span class="badge gray">{{ review.rating }} / 5</span>
+                            </div>
+                            <p class="muted">{{ review.comment }}</p>
+                            <div class="muted" style="font-size: 0.92rem;">{{ review.created_at }}</div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">目前尚無評價。</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

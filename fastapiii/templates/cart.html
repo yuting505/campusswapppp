@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}我的購物車 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel hero">
+    <span class="badge">會員專區</span>
+    <h1>我的購物車</h1>
+    <p>哇!好想買好想買啊啊啊啊啊!</p>
+</section>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>商品</th>
+                <th>單價</th>
+                <th>數量</th>
+                <th>小計</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        <strong>{{ item.name }}</strong><br>
+                    </td>
+                    <td>NT$ {{ item.price }}</td>
+                    <td style="width: 160px;">
+                        <form action="/cart/update/{{ item.cart_item_id }}" method="post" class="actions">
+                            <input name="quantity" type="number" min="0" max="{{ item.stock }}" value="{{ item.quantity }}" style="width: 90px;">
+                            <button class="btn" type="submit">更新</button>
+                        </form>
+                    </td>
+                    <td>NT$ {{ item.subtotal }}</td>
+                    <td>
+                        <form action="/cart/remove/{{ item.cart_item_id }}" method="post" style="margin: 0;">
+                            <button class="btn-danger" type="submit">移除</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">購物車目前是空的，去商品頁加入商品吧!</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="panel" style="max-width: 420px; margin-left: auto;">
+    <div class="actions" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <strong>合計金額</strong>
+        <strong style="font-size: 1.25rem; color: #0f766e;">NT$ {{ total }}</strong>
+    </div>
+    <form action="/checkout" method="post" class="actions" style="justify-content: flex-end;">
+        <button class="btn" type="submit">結帳並建立訂單</button>
+    </form>
+</section>
+{% endblock %}

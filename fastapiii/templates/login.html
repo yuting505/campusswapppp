@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}登入 - CampusSwap 興流轉{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 520px; margin: 0 auto;">
+    <div class="hero">
+        <span class="badge">會員登入</span>
+        <h1>登入 CampusSwap</h1>
+        <p>請使用已註冊的帳號登入，登入後即可瀏覽商品、購買或管理後台。</p>
+    </div>
+    <form method="post" class="stack">
+        <div class="stack">
+            <label for="username">帳號</label>
+            <input id="username" name="username" type="text" placeholder="輸入帳號">
+        </div>
+        <div class="stack">
+            <label for="password">密碼</label>
+            <input id="password" name="password" type="password" placeholder="輸入密碼">
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">登入</button>
+            <a class="btn-secondary" href="/register">前往註冊</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
